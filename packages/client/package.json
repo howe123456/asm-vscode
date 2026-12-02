@@ -223,6 +223,12 @@
         "category": "GAS Assembly"
       },
       {
+        "command": "gasAsm.quickFix",
+        "title": "快速修复",
+        "category": "GAS Assembly",
+        "icon": "$(lightbulb)"
+      },
+      {
         "command": "gasAsm.evalExpression",
         "title": "求值常量表达式",
         "category": "GAS Assembly",
@@ -314,6 +320,12 @@
       {
         "command": "gasAsm.triggerSuggest",
         "key": "ctrl+alt+space",
+        "when": "editorLangId == gas-asm"
+      },
+      {
+        "command": "gasAsm.quickFix",
+        "key": "ctrl+shift+.",
+        "mac": "cmd+shift+.",
         "when": "editorLangId == gas-asm"
       }
     ],

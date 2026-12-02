@@ -4,7 +4,7 @@
  * 宏展开、.equ 符号传播、复杂表达式不做完全等价保证。
  */
 
-import { BARE_DIRECTIVE_ALIASES, REGISTERS, canonicalDirective, isRegister, normalizeRegister, type SyntaxMode } from './data';
+import { REGISTERS, canonicalDirective, isRegister, normalizeRegister, type SyntaxMode } from './data';
 import { signatureFor } from './isa';
 import { analyzeLines, splitOperands, type AsmLine } from './model';
 
@@ -129,31 +129,29 @@ export function convertSyntax(text: string, from: SyntaxMode, to: SyntaxMode): s
   const lines = text.split(/\r?\n/);
   const infos = analyzeLines(lines);
   const out: string[] = [];
-  let hasDialectDirective = false;
 
   for (let i = 0; i < lines.length; i++) {
     const info: AsmLine | undefined = infos[i];
     if (!info || info.blank) { out.push(lines[i]); continue; }
 
-    const comment = info.comment !== undefined ? `${/\s$/.test(info.code) ? '' : ' '}${info.comment}` : '';
+    const commentPrefix = info.commentPrefix ?? '';
+    // 重建行时原有的对齐空格会丢失，这里统一补一个空格再接注释。
+    const comment = info.comment !== undefined
+      ? ` ${commentPrefix}${info.comment}`
+      : '';
     const label = info.label ? `${lines[i].slice(info.label.start, info.label.end)}:` : '';
     const separator = label && (info.directive || info.mnemonic) ? ' ' : '';
 
     if (info.directive) {
+      // 方言切换行本身不参与转换；整份文件最后只保留目标方言的指令（或默认 AT&T）。
+      if (info.directive === '.intel_syntax' || info.directive === '.att_syntax') continue;
+      // 已经处于目标方言的行原样保留，避免把同一文件里的另一段方言重复转换。
+      if (info.mode === to) { out.push(lines[i]); continue; }
       let directive = info.directiveWord ?? info.directive!;
       let args = info.directiveArgs ?? '';
-      if (info.directive === '.intel_syntax' || info.directive === '.att_syntax') {
-        // 转到 AT&T 时删掉方言前缀行（AT&T 是默认方言）；转到 Intel 时才补 .intel_syntax。
-        if (to === 'intel') {
-          out.push('.intel_syntax noprefix');
-          hasDialectDirective = true;
-        }
-        continue;
-      }
-      // 伪指令别名：Intel 习惯无点，AT&T 习惯带点
+      // 统一成 GAS 的带点伪指令；无点写法只是输入别名，GNU as 不认。
       const canonical = canonicalDirective(directive) ?? directive;
-      const reverse = Object.entries(BARE_DIRECTIVE_ALIASES).find(([, value]) => value === canonical)?.[0];
-      directive = to === 'intel' ? (reverse ?? canonical) : canonical;
+      directive = canonical;
       if (info.directive === '.equ' || info.directive === '.set' || info.directive === '.equiv' || canonical === '.equ') {
         const parts = splitOperands(args);
         args = parts.map((p) => convertOperand(p.text, to)).join(', ');
@@ -163,6 +161,8 @@ export function convertSyntax(text: string, from: SyntaxMode, to: SyntaxMode): s
     }
 
     if (!info.mnemonic) { out.push(lines[i]); continue; }
+    // 目标方言的行不需要转换，保留原始缩进、对齐与注释。
+    if (info.mode === to) { out.push(lines[i]); continue; }
 
     let mnemonic = info.mnemonic;
     let operands = info.operands.map((o) => o.text);
@@ -205,9 +205,9 @@ export function convertSyntax(text: string, from: SyntaxMode, to: SyntaxMode): s
     out.push(`${info.indent}${label}${separator}${prefix}${mnemonic}${operandText}${comment}`);
   }
 
-  // 纯 AT&T 文件里没有方言指令行，转成 Intel 后必须补上 .intel_syntax noprefix，
-  // 否则文件仍会被当成 AT&T（状态栏 / 诊断 / 行尾提示都用错方言）。
-  if (to === 'intel' && !hasDialectDirective) out.unshift('.intel_syntax noprefix');
+  // 统一成 Intel 后必须在文件头补一次方言指令，否则文件仍会被当成 AT&T
+  // （状态栏 / 诊断 / 行尾提示都用错方言）。
+  if (to === 'intel') out.unshift('.intel_syntax noprefix');
   return out.join('\n');
 }
 

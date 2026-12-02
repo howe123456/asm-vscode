@@ -54,8 +54,8 @@
   - 构建：用 GNU `as --64 -g` 生成 DWARF `.file 1` / `.loc` 行号，把 GDB 地址映射回正在编辑的源文件；支持无 libc 与 libc（gcc -no-pie）两种模式，调试构建使用当前编辑器内容（含未保存修改），不打印寄存器初值。
   - 默认 `gasAsm.debug.mode = releases`（不注入 `.asm` 存档）；设为 `debug` 时只影响调试目标的构建，不会在运行输出里显示初值或“载入”标记。
 - **模板**：打开空 `.s/.S/.asm/.inc` 文件时按方言自动插入最小骨架（`main:` / `ret`，Intel 附 `.intel_syntax noprefix`）；命令 `汇编: 插入模板` 提供文件 / 函数 / 伪指令 / 数据 4 类 × 2 方言，Snippet 占位符可直接 Tab 跳转。模板不含 `push rbp` / `mov rbp, rsp` 或 `.size foo, .-foo`，插入后即可直接写自己的代码。
-- **方言互转**：状态栏当前方言、命令 `汇编: 整文件转换方言` 或 quick fix 会真正重写整份代码：交换操作数顺序、补 `%` / `$`、改写内存寻址与 `BYTE/WORD/DWORD PTR`、调整大小后缀与 `global`/`section`/`type` 等无点伪指令；转到 AT&T 时会删除 `.intel_syntax noprefix` 前缀行（AT&T 是默认方言），转到 Intel 时才补该行。不再是只插入一行前缀。
-- **Intel 无点伪指令**：`global`、`section`、`type`、`size`、`equ`、`bits` 等会被映射到 GAS 伪指令处理（诊断/补全/悬停/跳转/转换），无需写点。
+- **方言互转**：状态栏当前方言、命令 `汇编: 整文件转换方言` 或 quick fix 会真正重写整份代码：交换操作数顺序、补 `%` / `$`、改写内存寻址与 `BYTE/WORD/DWORD PTR`、调整大小后缀；逐行按当前方言转换，因此同一文件里混合 AT&T / Intel 时不会把已经是目标方言的段落再转一遍。输出统一使用带点伪指令（GNU as 可直接汇编），行内 `#` / `//` 注释保留；转到 AT&T 时移除方言指令，转到 Intel 时在文件头补一次 `.intel_syntax noprefix`。不再是只插入一行前缀。
+- **Intel 无点伪指令**：`global`、`section`、`type`、`size`、`equ`、`bits` 等无点写法可被识别（诊断/补全/悬停/跳转）；整文件转换会统一输出 GAS 的带点形式，确保能直接交给 GNU as。
 
 ### MCP（供 AI / 脚本调用）
 `packages/mcp` 提供 stdio JSON-RPC MCP server，无需外部 SDK：
@@ -162,7 +162,7 @@ code --install-extension dist/gas-asm-0.1.0.vsix
 - 可直接运行的示例代码：[`examples/video`](examples/video)
   - `loop.s`：单文件循环，退出码 55，用于断点 / logpoint
   - `main.s` + `lib.s` + `inc/consts.inc`：AT&T + Intel + libc 多文件
-  - `broken.s`：`Ctrl+.` 快速修复演示
+  - `broken.s`：`Ctrl+Shift+.` 快速修复演示
 
 ## 已知限制
 

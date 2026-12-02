@@ -1079,6 +1079,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('gasAsm.formatDocument', () => {
       void vscode.commands.executeCommand('editor.action.formatDocument');
     }),
+    vscode.commands.registerCommand('gasAsm.quickFix', () => {
+      void vscode.commands.executeCommand('editor.action.quickFix');
+    }),
     vscode.commands.registerCommand('gasAsm.evalExpression', commandEval),
     vscode.commands.registerCommand('gasAsm.editRegister', (arg1?: unknown, arg2?: unknown) =>
       commandEditRegister(arg1, arg2)),

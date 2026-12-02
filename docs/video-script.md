@@ -76,7 +76,7 @@ inc/consts.inc
 | 3:10–4:20 | 一键运行 | `loop.s` 运行，输出退出码 55 |
 | 4:20–6:30 | GDB 调试 | 行断点、logpoint、条件断点、寄存器、restart |
 | 6:30–8:30 | 多文件 + libc | `.include`、跨文件调用、`printf` 输出 |
-| 8:30–9:10 | 快速修复 | `Ctrl+.` 修 `jmp nowhere` |
+| 8:30–9:10 | 快速修复 | `Ctrl+Shift+.` 修 `jmp nowhere` |
 | 9:10–9:40 | 结尾 | 仓库地址、下载方式、linux-x64 说明 |
 
 ---
@@ -297,7 +297,7 @@ $rcx == 10
 
 - 打开 `broken.s`
 - 第 7 行 `jmp nowhere` 下方有红色波浪线
-- 光标放在 `nowhere` 上，按 `Ctrl+.`
+- 光标放在 `nowhere` 上，按 `Ctrl+Shift+.`（或命令面板执行「汇编: 快速修复」）
 - 展示修复列表：
   - 声明外部符号 `.extern nowhere`
   - 在文件末尾添加标签 `nowhere:`
@@ -312,7 +312,7 @@ $rcx == 10
 
 【字幕】
 
-> `Ctrl+.` 快速修复：补标签 / 声明外部符号
+> `Ctrl+Shift+.` 快速修复：补标签 / 声明外部符号
 
 ---
 
@@ -443,7 +443,7 @@ sum_squares:
 
 ```asm
 # 演示 3：快速修复
-# 把光标放在 nowhere 上，按 Ctrl+. 看修复建议
+# 把光标放在 nowhere 上，按 Ctrl+Shift+. 看修复建议
 
     .text
     .globl main
