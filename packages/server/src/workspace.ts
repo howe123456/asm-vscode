@@ -284,12 +284,21 @@ export class WorkspaceIndex {
     const entry = files.get(entryUri);
     if (!entry) return [];
     const excluded = this.includeClosure(entry);
+    // 入口 / `.include` 闭包里已经定义的名字不需要再去别处找，否则同名的
+    // `main` 会把无关的示例文件也拉进链接（例如同一目录下的多个 demo）。
+    const localNames = new Set<string>();
+    for (const uri of excluded) {
+      const file = files.get(uri) ?? this.open.get(uri);
+      if (!file) continue;
+      for (const symbol of file.symbols) localNames.add(symbol.name);
+    }
     const result = new Set<string>();
     const queue: IndexedFile[] = [entry];
     const scanned = new Set<string>([entry.uri]);
     while (queue.length > 0) {
       const file = queue.shift()!;
       for (const name of this.referencedNames(file.text)) {
+        if (localNames.has(name)) continue;
         for (const definition of this.definitions(name)) {
           if (excluded.has(definition.uri) || result.has(definition.uri)) continue;
           result.add(definition.uri);
