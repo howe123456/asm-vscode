@@ -60,11 +60,11 @@ jobs:
       - name: 安装依赖（含本地 grammar 原生 addon）
         run: npm ci
 
+      - name: 构建（先生成 @asm/shared 类型）
+        run: npm run build
+
       - name: 类型检查
         run: npm run check
-
-      - name: 构建
-        run: npm run build
 
       - name: 打包 VSIX
         run: npm run package -- --target "$VSIX_TARGET"
