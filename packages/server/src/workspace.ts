@@ -297,8 +297,9 @@ export class WorkspaceIndex {
     const scanned = new Set<string>([entry.uri]);
     while (queue.length > 0) {
       const file = queue.shift()!;
+      const fileNames = new Set(file.symbols.map((symbol) => symbol.name));
       for (const name of this.referencedNames(file.text)) {
-        if (localNames.has(name)) continue;
+        if (localNames.has(name) || fileNames.has(name)) continue;
         for (const definition of this.definitions(name)) {
           if (excluded.has(definition.uri) || result.has(definition.uri)) continue;
           result.add(definition.uri);

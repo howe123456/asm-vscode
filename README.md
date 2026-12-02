@@ -156,6 +156,14 @@ code --install-extension dist/gas-asm-0.1.0.vsix
 - `#` 和 `//` 是行注释，**Intel 模式下同样有效**（已用 GNU `as` 验证）；`/* ... */` 是块注释。
 - `;` 是**语句分隔符**，不是注释。在 `.intel_syntax noprefix` 之后写 `mov eax, 1 ; 注释` 会被汇编器当成第二条指令并报错；请用 `# 注释`。
 
+## 演示与视频
+
+- 视频逐字稿与分镜：[`docs/video-script.md`](docs/video-script.md)
+- 可直接运行的示例代码：[`examples/video`](examples/video)
+  - `loop.s`：单文件循环，退出码 55，用于断点 / logpoint
+  - `main.s` + `lib.s` + `inc/consts.inc`：AT&T + Intel + libc 多文件
+  - `broken.s`：`Ctrl+.` 快速修复演示
+
 ## 已知限制
 
 - 方言互转是 best-effort：不展开宏、不传播复杂 `.equ` 表达式、不保证所有 SSE/AVX 指令完全等价。
