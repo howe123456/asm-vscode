@@ -7,7 +7,7 @@
 本扩展依赖 GNU `as` / `ld` / `gdb`，只提供 Linux x64 包。
 Windows 请通过 **WSL / Remote-WSL** 使用（在 WSL 端安装）。
 
-## Arch / Linux
+## Linux
 
 ```bash
 curl -L -o gas-asm.vsix \
