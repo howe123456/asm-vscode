@@ -1,0 +1,605 @@
+{
+  "name": "gas-asm",
+  "displayName": "GAS Assembly (AT&T / Intel)",
+  "description": "tree-sitter + LSP 驱动的 GAS x86 汇编支持：双方言、ISA 校验、表达式结果、寄存器/栈侧边栏、模板与互转。",
+  "version": "0.1.0",
+  "publisher": "howe123456",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/howe123456/asm-vscode.git"
+  },
+  "homepage": "https://github.com/howe123456/asm-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/howe123456/asm-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "keywords": ["assembly", "gas", "x86", "att", "intel", "tree-sitter", "lsp", "mcp"],
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onLanguage:gas-asm",
+    "onStartupFinished",
+    "onDebugResolve:gas",
+    "onDebugInitialConfigurations",
+    "onCommand:gasAsm.debug",
+    "onCommand:gasAsm.attach"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "gas-asm",
+        "aliases": ["GAS Assembly", "Assembly (GAS)"],
+        "extensions": [".s", ".S", ".asm", ".inc"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gas-asm",
+        "scopeName": "source.asm.gas",
+        "path": "./syntaxes/asm.tmLanguage.json"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "gas-asm"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "gas",
+        "label": "GAS Assembly (GDB)",
+        "languages": ["gas-asm"],
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "要调试的 GAS 汇编源文件（.s/.S/.asm/.inc）。"
+              },
+              "args": {
+                "type": "array",
+                "items": { "type": "string" },
+                "default": [],
+                "description": "传给被调试程序的命令行参数。"
+              },
+              "projectFiles": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "额外参与同一次 as / ld 链接的汇编文件；省略时自动按入口引用的外部标签推导。"
+              },
+              "cwd": {
+                "type": "string",
+                "description": "被调试程序的工作目录；默认是源文件所在目录。"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": false,
+                "description": "启动后在 main 处暂停。"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["debug", "releases"],
+                "default": "releases",
+                "enumDescriptions": [
+                  "构建前把 .asm 存档里的寄存器状态注入源码（与“运行”的 debug 模式一致）",
+                  "不注入存档，直接从初始寄存器状态启动"
+                ],
+                "description": "调试目标的构建模式；只影响注入，不影响调试输出。"
+              },
+              "useLibc": {
+                "type": "boolean",
+                "description": "用 gcc -no-pie 链接并允许调用 printf / puts 等 libc 函数。"
+              },
+              "asPath": {
+                "type": "string",
+                "description": "GNU 汇编器路径；默认 as。"
+              },
+              "ldPath": {
+                "type": "string",
+                "description": "GNU 链接器路径；默认 ld。"
+              },
+              "gccPath": {
+                "type": "string",
+                "description": "libc 模式使用的 gcc 路径；默认 gcc。"
+              },
+              "gdbPath": {
+                "type": "string",
+                "description": "GDB 可执行文件路径；默认 gdb。"
+              }
+            }
+          },
+          "attach": {
+            "required": ["processId"],
+            "properties": {
+              "processId": {
+                "type": ["number", "string"],
+                "description": "要附加的进程 PID（GDB -target-attach）。"
+              },
+              "program": {
+                "type": "string",
+                "description": "带符号的汇编源文件；用于加载 DWARF 符号与源码定位，可省略。"
+              },
+              "cwd": {
+                "type": "string",
+                "description": "GDB 工作目录；默认是 program 所在目录。"
+              },
+              "gdbPath": {
+                "type": "string",
+                "description": "GDB 可执行文件路径；默认 gdb。"
+              },
+              "terminateDebuggee": {
+                "type": "boolean",
+                "default": false,
+                "description": "断开调试时是否结束被附加的进程；默认 false（detach）。"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "gas",
+            "request": "launch",
+            "name": "调试当前汇编文件",
+            "program": "${file}",
+            "stopOnEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "GAS Assembly: 调试当前文件",
+            "description": "用 GNU as / ld 构建并交给 GDB 调试",
+            "body": {
+              "type": "gas",
+              "request": "launch",
+              "name": "调试 ${fileBasenameNoExtension}",
+              "program": "^\"${file}\"",
+              "stopOnEntry": false
+            }
+          },
+          {
+            "label": "GAS Assembly: 附加到进程",
+            "description": "用 GDB -target-attach 附加到已运行进程",
+            "body": {
+              "type": "gas",
+              "request": "attach",
+              "name": "附加到进程",
+              "processId": 12345,
+              "program": "^\"${file}\""
+            }
+          }
+        ]
+      }
+    ],
+    "semanticTokenScopes": {
+      "scopes": {
+        "keyword": ["keyword.control.asm", "storage.type.asm"],
+        "type": ["entity.name.type.asm", "variable.other.register.asm"],
+        "number": ["constant.numeric.asm"],
+        "string": ["string.quoted.asm"],
+        "comment": ["comment.line.asm"],
+        "variable": ["variable.other.asm"],
+        "function": ["entity.name.function.asm"],
+        "operator": ["keyword.operator.asm"]
+      }
+    },
+    "snippets": [
+      {
+        "language": "gas-asm",
+        "path": "./snippets/asm.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gasAsm.toggleSyntax",
+        "title": "切换 AT&T / Intel 语法",
+        "category": "GAS Assembly",
+        "icon": "$(code)"
+      },
+      {
+        "command": "gasAsm.insertTemplate",
+        "title": "插入模板",
+        "category": "GAS Assembly",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "gasAsm.convertSyntax",
+        "title": "整文件转换方言",
+        "category": "GAS Assembly",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "gasAsm.formatDocument",
+        "title": "格式化汇编",
+        "category": "GAS Assembly"
+      },
+      {
+        "command": "gasAsm.evalExpression",
+        "title": "求值常量表达式",
+        "category": "GAS Assembly",
+        "icon": "$(calculator)"
+      },
+      {
+        "command": "gasAsm.refreshRegisters",
+        "title": "刷新寄存器 / 栈状态",
+        "category": "GAS Assembly",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gasAsm.focusRegisters",
+        "title": "打开寄存器 / 栈面板",
+        "category": "GAS Assembly"
+      },
+      {
+        "command": "gasAsm.run",
+        "title": "运行（选择 debug / releases）",
+        "category": "GAS Assembly",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gasAsm.debug",
+        "title": "调试当前汇编文件（GDB / 断点）",
+        "category": "GAS Assembly",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "gasAsm.attach",
+        "title": "附加到正在运行的进程（GDB attach）",
+        "category": "GAS Assembly",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "gasAsm.runDebug",
+        "title": "运行 (Debug · 载入 .asm 状态)",
+        "category": "GAS Assembly",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "gasAsm.runReleases",
+        "title": "运行 (Releases · 不载入状态)",
+        "category": "GAS Assembly",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gasAsm.toggleSidebarMode",
+        "title": "切换寄存器表模式（debug / releases）",
+        "category": "GAS Assembly",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "gasAsm.triggerSuggest",
+        "title": "弹出补全（Ctrl+Space 被输入法占用时使用）",
+        "category": "GAS Assembly"
+      },
+      {
+        "command": "gasAsm.showRuntimeOutput",
+        "title": "查看运行输出（汇编 / 链接错误详情）",
+        "category": "GAS Assembly"
+      },
+      {
+        "command": "gasAsm.toggleLibc",
+        "title": "切换 libc 模式（gcc / 无 libc as+ld）",
+        "category": "GAS Assembly",
+        "icon": "$(link)"
+      },
+      {
+        "command": "gasAsm.liveRun",
+        "title": "实时运行（刷新寄存器 / 栈状态）",
+        "category": "GAS Assembly",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "gasAsm.editRegister",
+        "title": "编辑寄存器值（支持 0b / 0x / H / 0o / 十进制）",
+        "category": "GAS Assembly",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "gasAsm.resetRegisterValues",
+        "title": "清除手工设置的寄存器值",
+        "category": "GAS Assembly",
+        "icon": "$(discard)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "gasAsm.triggerSuggest",
+        "key": "ctrl+alt+space",
+        "when": "editorLangId == gas-asm"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "gasAsm.toggleSyntax",
+          "when": "editorLangId == gas-asm",
+          "group": "1_modification"
+        },
+        {
+          "command": "gasAsm.convertSyntax",
+          "when": "editorLangId == gas-asm",
+          "group": "1_modification"
+        },
+        {
+          "command": "gasAsm.insertTemplate",
+          "when": "editorLangId == gas-asm",
+          "group": "1_modification"
+        },
+        {
+          "command": "gasAsm.evalExpression",
+          "when": "editorLangId == gas-asm",
+          "group": "1_modification"
+        },
+        {
+          "command": "gasAsm.run",
+          "when": "editorLangId == gas-asm",
+          "group": "0_navigation"
+        },
+        {
+          "command": "gasAsm.debug",
+          "when": "editorLangId == gas-asm",
+          "group": "0_navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "gasAsm.debug",
+          "when": "editorLangId == gas-asm",
+          "group": "navigation@0"
+        },
+        {
+          "command": "gasAsm.run",
+          "when": "editorLangId == gas-asm",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gasAsm.formatDocument",
+          "when": "editorLangId == gas-asm",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "gasAsm.refreshRegisters",
+          "when": "view == gasAsm.registers",
+          "group": "navigation"
+        },
+        {
+          "command": "gasAsm.insertTemplate",
+          "when": "view == gasAsm.registers",
+          "group": "navigation"
+        },
+        {
+          "command": "gasAsm.liveRun",
+          "when": "view == gasAsm.registers",
+          "group": "navigation"
+        },
+        {
+          "command": "gasAsm.resetRegisterValues",
+          "when": "view == gasAsm.registers",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gasAsm.editRegister",
+          "when": "view == gasAsm.registers && viewItem == registerValue",
+          "group": "inline"
+        },
+        {
+          "command": "gasAsm.editRegister",
+          "when": "view == gasAsm.registers && viewItem == registerValue",
+          "group": "1_modification"
+        },
+        {
+          "command": "gasAsm.resetRegisterValues",
+          "when": "view == gasAsm.registers && viewItem == registerValue",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gasAsm",
+          "title": "GAS Assembly",
+          "icon": "media/icon-activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "gasAsm": [
+        {
+          "id": "gasAsm.registers",
+          "name": "寄存器与栈",
+          "contextualTitle": "GAS Assembly"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gasAsm.registers",
+        "contents": "按光标行显示寄存器、栈与 .data/.bss/.rodata 内存数据；顶部可切换 debug / releases。releases 不读取寄存器运行值，提示按本表与手工编辑值分析。双击寄存器可改值（0b/0x/H/0o/十进制）。\n[切换模式](command:gasAsm.toggleSidebarMode) · [运行](command:gasAsm.run) · [插入汇编模板](command:gasAsm.insertTemplate)"
+      }
+    ],
+    "configuration": {
+      "title": "GAS Assembly",
+      "properties": {
+        "gasAsm.server.path": {
+          "type": "string",
+          "default": "",
+          "description": "自定义 LSP server.js 路径；留空使用插件内置版本。"
+        },
+        "gasAsm.nodePath": {
+          "type": "string",
+          "default": "node",
+          "description": "运行 LSP server 的 Node 可执行文件；需与编译 grammar native addon 时一致。"
+        },
+        "gasAsm.run.mode": {
+          "type": "string",
+          "enum": ["debug", "releases"],
+          "default": "debug",
+          "enumDescriptions": [
+            "真实汇编运行前先把 .asm 目录里的寄存器状态注入源码",
+            "真实汇编运行，不载入 .asm 状态"
+          ],
+          "description": "“汇编: 运行”命令默认使用的模式；命令本身也会再询问一次。两种模式都调用系统 GNU as + ld 原生执行。"
+        },
+        "gasAsm.run.asPath": {
+          "type": "string",
+          "default": "as",
+          "description": "GNU 汇编器可执行文件；留空使用 PATH 中的 `as`。"
+        },
+        "gasAsm.run.ldPath": {
+          "type": "string",
+          "default": "ld",
+          "description": "GNU 链接器可执行文件；留空使用 PATH 中的 `ld`。仅无 libc 模式使用。"
+        },
+        "gasAsm.run.useLibc": {
+          "type": "boolean",
+          "default": false,
+          "description": "启用 libc：用 gcc -no-pie 链接，用户的 main 改名为 asm_user_main 并由自动生成的 main 调用，可直接 printf / puts 等 C 函数；关闭时仍用 as + ld 无 libc 模式。"
+        },
+        "gasAsm.run.gccPath": {
+          "type": "string",
+          "default": "gcc",
+          "description": "libc 模式的链接器可执行文件；留空使用 PATH 中的 `gcc`。"
+        },
+        "gasAsm.run.timeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 100,
+          "description": "汇编、链接、执行每一步的超时（毫秒），防止用户程序死循环卡住编辑器。"
+        },
+        "gasAsm.debug.mode": {
+          "type": "string",
+          "enum": ["releases", "debug"],
+          "default": "releases",
+          "enumDescriptions": [
+            "调试目标不注入 .asm 存档寄存器状态",
+            "调试前把 .asm 存档寄存器状态注入目标（与“运行”的 debug 模式一致）"
+          ],
+          "description": "“调试当前汇编文件”默认使用的构建模式。"
+        },
+        "gasAsm.debug.gdbPath": {
+          "type": "string",
+          "default": "gdb",
+          "description": "GDB 可执行文件；需支持 --interpreter=mi2。"
+        },
+        "gasAsm.debug.stopOnEntry": {
+          "type": "boolean",
+          "default": false,
+          "description": "调试启动后先在 main 处暂停。"
+        },
+        "gasAsm.liveRun.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "实时运行：打开 / 保存汇编文件时用 GNU as + ld 原生执行程序，用结果替换侧边栏里的“未知”。"
+        },
+        "gasAsm.liveRun.stateDir": {
+          "type": "string",
+          "default": ".asm",
+          "description": "实时运行状态存档目录（相对于工作区根目录；无工作区时相对于源文件目录）。"
+        },
+        "gasAsm.template.autoInsert": {
+          "type": "boolean",
+          "default": true,
+          "description": "打开空的汇编文件时自动插入对应方言的完整文件模板。"
+        },
+        "gasAsm.template.syntax": {
+          "type": "string",
+          "enum": ["auto", "att", "intel"],
+          "default": "auto",
+          "enumDescriptions": [
+            "按文件扩展名与已有内容推断（.asm/.inc 倾向 Intel，其余倾向 AT&T）",
+            "始终使用 AT&T 模板",
+            "始终使用 Intel 模板"
+          ],
+          "description": "启动模板使用的方言。"
+        },
+        "gasAsm.format.indent": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "格式化时使用的缩进空格数。"
+        },
+        "gasAsm.diagnostics.parseError": {
+          "type": "boolean",
+          "default": true,
+          "description": "报告 tree-sitter 语法解析错误。"
+        },
+        "gasAsm.diagnostics.unknownMnemonic": {
+          "type": "boolean",
+          "default": true,
+          "description": "提示不在内置指令表中的助记符（可能是宏或拼写错误）。"
+        },
+        "gasAsm.diagnostics.unknownRegister": {
+          "type": "boolean",
+          "default": true,
+          "description": "报告未知寄存器。"
+        },
+        "gasAsm.diagnostics.dialectMismatch": {
+          "type": "boolean",
+          "default": true,
+          "description": "检查 % / $ 前缀与当前 AT&T / Intel 方言是否匹配。"
+        },
+        "gasAsm.diagnostics.operandCount": {
+          "type": "boolean",
+          "default": true,
+          "description": "按 ISA 签名检查操作数个数。"
+        },
+        "gasAsm.diagnostics.registerWidth": {
+          "type": "boolean",
+          "default": true,
+          "description": "检查助记符后缀与寄存器/内存操作数位宽是否一致。"
+        },
+        "gasAsm.diagnostics.directiveArity": {
+          "type": "boolean",
+          "default": true,
+          "description": "检查 .globl/.type/.size/.equ 等伪指令的参数个数。"
+        },
+        "gasAsm.diagnostics.undefinedMemorySymbol": {
+          "type": "boolean",
+          "default": true,
+          "description": "检查 Intel 风格 [] 内存地址里的符号是否在本文件、其他文件或 .include 中定义。"
+        },
+        "gasAsm.diagnostics.undefinedBranchTarget": {
+          "type": "boolean",
+          "default": true,
+          "description": "检查 jmp、条件跳转（je/jg 等）、call、loop 的目标标签是否已定义（支持跨文件与 .include）。"
+        },
+        "gasAsm.diagnostics.intelPtrRequired": {
+          "type": "boolean",
+          "default": true,
+          "description": "要求 Intel 语法的 byte/word/dword/qword 等尺寸关键字后写 ptr。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts src/debugAdapter.ts --bundle --platform=node --format=cjs --target=node20 --outdir=out --external:vscode --external:vscode-languageclient",
+    "watch": "npm run build -- --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "@asm/shared": "0.1.0",
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3"
+  }
+}

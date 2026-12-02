@@ -1,0 +1,11 @@
+node_modules/
+packages/*/node_modules/
+packages/*/dist/
+packages/*/out/
+packages/*/out-ts/
+packages/*/dist-ts/
+packages/tree-sitter-asm-gas/build/
+.vsix-staging/
+dist/
+*.vsix
+.asm/

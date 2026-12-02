@@ -1,0 +1,25 @@
+{
+  "name": "@asm/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GAS 汇编的 MCP stdio server（基于 @asm/shared）",
+  "main": "dist/mcp.js",
+  "bin": {
+    "gas-asm-mcp": "dist/mcp.js"
+  },
+  "scripts": {
+    "build": "esbuild src/mcp.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/mcp.js --external:tree-sitter --external:tree-sitter-asm-gas",
+    "watch": "npm run build -- --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@asm/shared": "0.1.0",
+    "tree-sitter": "^0.22.4",
+    "tree-sitter-asm-gas": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3"
+  }
+}

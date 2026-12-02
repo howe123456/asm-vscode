@@ -1,0 +1,83 @@
+name: Publish extension
+
+# 发布到 VS Code Marketplace，使用 Trusted Publishing（OIDC），不保存 PAT。
+# 前提：Marketplace 的 Publisher 里已创建 Trusted Publishing 策略，且
+#       repository owner / repository / workflow 与本文件一致。
+#
+# 触发方式：
+#   - 手动：Actions → Publish extension → Run workflow
+#   - 打标签：git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '发布平台（本扩展目前只有 linux-x64）'
+        type: choice
+        required: true
+        default: linux-x64
+        options:
+          - linux-x64
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VSIX_TARGET: ${{ inputs.target || 'linux-x64' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 校验 tag 与 package.json 版本一致
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pkg=$(node -p "require('./packages/client/package.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          echo "package.json=$pkg tag=$tag"
+          if [ "$pkg" != "$tag" ]; then
+            echo "::error::package.json 版本 ($pkg) 与 tag ($tag) 不一致"
+            exit 1
+          fi
+
+      - name: 安装依赖（含本地 grammar 原生 addon）
+        run: npm ci
+
+      - name: 类型检查
+        run: npm run check
+
+      - name: 构建
+        run: npm run build
+
+      - name: 打包 VSIX
+        run: npm run package -- --target "$VSIX_TARGET"
+
+      - name: 记录 VSIX 路径
+        id: vsix
+        run: |
+          path=$(ls -1 dist/gas-asm-*.vsix | head -n1)
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "VSIX: $path"
+
+      - name: 发布到 VS Code Marketplace（Trusted Publishing）
+        run: |
+          npx --yes @vscode/vsce@latest publish \
+            --oidc \
+            --packagePath "${{ steps.vsix.outputs.path }}"

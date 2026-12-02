@@ -1,0 +1,30 @@
+{
+  "name": "asm-vscode-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GAS x86 AT&T / Intel 汇编的 tree-sitter + LSP 工具链",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "grammar:generate": "npm run generate -w tree-sitter-asm-gas",
+    "grammar:test": "npm run test -w tree-sitter-asm-gas",
+    "build": "npm run build -w @asm/shared && npm run build -w @asm/server && npm run build -w gas-asm && npm run build -w @asm/mcp",
+    "watch": "npm run watch -w @asm/shared && npm run watch -w @asm/server && npm run watch -w gas-asm && npm run watch -w @asm/mcp",
+    "check": "npm run typecheck --workspaces --if-present",
+    "mcp": "npm run build -w @asm/mcp && node packages/mcp/dist/mcp.js",
+    "package": "node scripts/package-vsix.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "esbuild": "^0.24.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.24.2": true,
+    "tree-sitter@0.22.4": true,
+    "tree-sitter-cli@0.26.13": true
+  }
+}

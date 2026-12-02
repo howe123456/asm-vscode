@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "GAS Assembly (AT&T / Intel)",
+  "scopeName": "source.asm.gas",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#labels" },
+    { "include": "#directives" },
+    { "include": "#registers" },
+    { "include": "#numbers" },
+    { "include": "#mnemonics" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.asm",
+          "match": "(#|//).*$"
+        },
+        {
+          "name": "comment.block.asm",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.asm", "match": "\"(?:\\\\.|[^\"\\\\])*\"" },
+        { "name": "string.quoted.single.asm", "match": "'(?:\\\\.|[^'\\\\])'" }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "name": "entity.name.function.asm",
+          "match": "^\\s*([A-Za-z_.$][A-Za-z0-9_.$]*|[0-9]+):"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.asm",
+          "match": "\\.[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "registers": {
+      "patterns": [
+        {
+          "name": "variable.other.register.asm",
+          "match": "%[A-Za-z][A-Za-z0-9]*"
+        },
+        {
+          "name": "variable.other.register.asm",
+          "match": "\\b(?:r(?:ax|bx|cx|dx|si|di|bp|sp|[89]|1[0-5])|e(?:ax|bx|cx|dx|si|di|bp|sp)|[abcd][lh]|xmm\\d+|ymm\\d+|zmm\\d+|rip|rsp|rbp)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.asm",
+          "match": "\\b(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+|[0-9]+)\\b"
+        }
+      ]
+    },
+    "mnemonics": {
+      "patterns": [
+        {
+          "name": "keyword.control.instruction.asm",
+          "match": "(?i)\\b(?:mov|movzx|movsx|movabs|lea|xchg|push|pop|add|adc|sub|sbb|inc|dec|neg|not|mul|imul|div|idiv|and|or|xor|shl|shr|sar|rol|ror|cmp|test|jmp|call|ret|leave|hlt|nop|syscall|int|loop|lock|rep|repe|repne|set[a-z]+|cmov[a-z]+|j[a-z]+)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.asm", "match": "[+\\-*/&|^<>=]" }
+      ]
+    }
+  }
+}

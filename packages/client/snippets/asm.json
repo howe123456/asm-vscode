@@ -1,0 +1,63 @@
+{
+  "AT&T: sys_exit (x86-64)": {
+    "prefix": "att_exit",
+    "body": [
+      ".section .text",
+      ".globl _start",
+      "_start:",
+      "\tmovq $60, %rax    # sys_exit",
+      "\txorl %edi, %edi   # 状态码 0",
+      "\tsyscall"
+    ],
+    "description": "AT&T 风格 Linux x86-64 退出模板"
+  },
+  "AT&T: 函数骨架": {
+    "prefix": "att_fn",
+    "body": [
+      ".type ${1:name}, @function",
+      "${1:name}:",
+      "\t$0",
+      "\tret"
+    ],
+    "description": "AT&T 风格函数骨架（标签 + ret）"
+  },
+  "AT&T: 数据字符串": {
+    "prefix": "att_data",
+    "body": [
+      ".section .rodata",
+      "${1:name}:",
+      "\t.asciz \"${2:text}\\n\""
+    ],
+    "description": "AT&T 风格只读字符串"
+  },
+  "Intel: 文件骨架": {
+    "prefix": "intel_file",
+    "body": [
+      ".intel_syntax noprefix",
+      ".text",
+      "${1:main}:",
+      "\t$0",
+      "\tret"
+    ],
+    "description": "Intel 风格 GAS 文件骨架（main + ret）"
+  },
+  "Intel: 函数": {
+    "prefix": "intel_fn",
+    "body": [
+      "global ${1:name}",
+      "type ${1:name}, @function",
+      "${1:name}:",
+      "\t$0",
+      "\tret"
+    ],
+    "description": "Intel 风格函数骨架（无点伪指令）"
+  },
+  "Intel: 立即数与内存": {
+    "prefix": "intel_mem",
+    "body": [
+      "mov ${1:rax}, ${2:DWORD PTR [rbx+8]}",
+      "add ${1:rax}, ${3:1}"
+    ],
+    "description": "Intel 风格 PTR 内存操作数"
+  }
+}

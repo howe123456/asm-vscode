@@ -1,0 +1,146 @@
+==================================================
+AT&T: 立即数、寄存器、内存、局部标签
+==================================================
+
+.section .text
+_start:
+    movq $1, %rax
+    lea 8(%rbp,%rbx,4), %rsi
+    jmp 1f
+1:
+    ret
+
+--------------------------------------------------
+
+(source_file
+  (newline)
+  (directive
+    (directive_name)
+    (operand_list
+      (expression
+        (unary_expression
+          (symbol
+            (dot_symbol))))))
+  (newline)
+  (label_definition
+    (identifier))
+  (newline)
+  (instruction
+    (mnemonic)
+    (operand_list
+      (immediate
+        (expression
+          (unary_expression
+            (number))))
+      (register)))
+  (newline)
+  (instruction
+    (mnemonic)
+    (operand_list
+      (att_memory
+        (expression
+          (unary_expression
+            (number)))
+        (register)
+        (register)
+        (number))
+      (register)))
+  (newline)
+  (instruction
+    (mnemonic)
+    (operand_list
+      (numeric_label_ref)))
+  (newline)
+  (label_definition
+    (numeric_label))
+  (newline)
+  (instruction
+    (mnemonic))
+  (newline))
+
+==================================================
+Intel: size qualifier 与方括号内存
+==================================================
+
+.intel_syntax noprefix
+mov eax, DWORD PTR [rbp-4]
+lea rax, [rbx+rcx*4+8]
+
+--------------------------------------------------
+
+(source_file
+  (newline)
+  (directive
+    (directive_name)
+    (operand_list
+      (expression
+        (unary_expression
+          (identifier)))))
+  (newline)
+  (instruction
+    (mnemonic)
+    (operand_list
+      (expression
+        (unary_expression
+          (identifier)))
+      (intel_memory
+        (size_qualifier
+          (size_kind)
+          (ptr_kind))
+        (expression
+          (unary_expression
+            (identifier))
+          (binary_operator)
+          (unary_expression
+            (number))))))
+  (newline)
+  (instruction
+    (mnemonic)
+    (operand_list
+      (expression
+        (unary_expression
+          (identifier)))
+      (intel_memory
+        (expression
+          (unary_expression
+            (identifier))
+          (binary_operator)
+          (unary_expression
+            (identifier))
+          (binary_operator)
+          (unary_expression
+            (number))
+          (binary_operator)
+          (unary_expression
+            (number))))))
+  (newline))
+
+==================================================
+GAS: @function 属性、注释与标签
+==================================================
+
+.type foo, @function
+# 注释
+foo:
+    ret
+
+--------------------------------------------------
+
+(source_file
+  (newline)
+  (directive
+    (directive_name)
+    (operand_list
+      (expression
+        (unary_expression
+          (identifier)))
+      (at_symbol)))
+  (newline)
+  (line_comment)
+  (newline)
+  (label_definition
+    (identifier))
+  (newline)
+  (instruction
+    (mnemonic))
+  (newline))

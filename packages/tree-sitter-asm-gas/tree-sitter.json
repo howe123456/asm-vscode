@@ -1,0 +1,15 @@
+{
+  "grammars": [
+    {
+      "name": "asm_gas",
+      "scope": "source.asm.gas"
+    }
+  ],
+  "metadata": {
+    "name": "asm_gas",
+    "version": "0.1.0",
+    "description": "GAS x86 AT&T / Intel assembly grammar",
+    "authors": [],
+    "license": "MIT"
+  }
+}

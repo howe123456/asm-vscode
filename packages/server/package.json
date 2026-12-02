@@ -1,0 +1,23 @@
+{
+  "name": "@asm/server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/server.js --external:tree-sitter --external:tree-sitter-asm-gas --external:vscode-languageserver --external:vscode-languageserver-textdocument",
+    "watch": "npm run build -- --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@asm/shared": "0.1.0",
+    "tree-sitter": "^0.22.4",
+    "tree-sitter-asm-gas": "0.1.0",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3"
+  }
+}

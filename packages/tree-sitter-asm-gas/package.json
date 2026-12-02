@@ -1,0 +1,34 @@
+{
+  "name": "tree-sitter-asm-gas",
+  "version": "0.1.0",
+  "description": "GAS x86/x86-64 汇编 tree-sitter grammar（同时兼容 AT&T 与 Intel 语法）",
+  "main": "bindings/node",
+  "keywords": ["tree-sitter", "assembly", "gas", "x86", "att", "intel"],
+  "license": "MIT",
+  "files": [
+    "grammar.js",
+    "src/parser.c",
+    "src/node-types.json",
+    "queries/*",
+    "bindings/node/*",
+    "binding.gyp"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate --abi 14",
+    "test": "tree-sitter test",
+    "parse": "tree-sitter parse",
+    "install": "node-gyp-build || node-gyp rebuild"
+  },
+  "dependencies": {
+    "node-gyp-build": "^4.8.4"
+  },
+  "devDependencies": {
+    "node-gyp": "^10.3.1"
+  },
+  "tree-sitter": [
+    {
+      "scope": "source.asm.gas",
+      "file-types": ["s", "S", "asm", "inc"]
+    }
+  ]
+}
