@@ -8,4 +8,5 @@ packages/tree-sitter-asm-gas/build/
 .vsix-staging/
 dist/
 *.vsix
+!downloads/*.vsix
 .asm/
