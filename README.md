@@ -159,6 +159,7 @@ code --install-extension dist/gas-asm-0.1.0.vsix
 ## 演示与视频
 
 - 视频逐字稿与分镜：[`docs/video-script.md`](docs/video-script.md)
+- 可打印拍摄稿（A4）：[`docs/video-script-print.pdf`](docs/video-script-print.pdf)（[HTML 版](docs/video-script-print.html)）
 - 可直接运行的示例代码：[`examples/video`](examples/video)
   - `loop.s`：单文件循环，退出码 55，用于断点 / logpoint
   - `main.s` + `lib.s` + `inc/consts.inc`：AT&T + Intel + libc 多文件

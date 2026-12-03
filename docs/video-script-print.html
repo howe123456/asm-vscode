@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAS Assembly 插件介绍视频 · 拍摄稿（可打印）</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #555;
+      --line: #cfcfcf;
+      --soft: #f5f5f5;
+      --accent: #0b57d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 14px/1.65 "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #fff;
+    }
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 28px 28px 40px;
+    }
+    h1 { font-size: 28px; margin: 0 0 6px; line-height: 1.25; }
+    h2 { font-size: 20px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+    h3 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 6px 0; }
+    .meta { color: var(--muted); margin-bottom: 18px; }
+    .meta strong { color: var(--ink); }
+    .note {
+      background: var(--soft);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+    th { background: #efefef; text-align: left; font-weight: 700; }
+    .timeline th:nth-child(1), .timeline td:nth-child(1) { width: 110px; }
+    .timeline th:nth-child(2), .timeline td:nth-child(2) { width: 160px; }
+    .segment {
+      margin: 18px 0 24px;
+      border: 1px solid var(--line);
+      page-break-inside: avoid;
+    }
+    .segment-head {
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+    .segment-head .time { font-size: 18px; font-weight: 700; white-space: nowrap; }
+    .segment-head .title { font-size: 16px; font-weight: 700; }
+    .segment-body { padding: 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .box {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fff;
+      min-height: 60px;
+    }
+    .box h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: .02em;
+    }
+    .box ul, .box ol { margin: 6px 0 0 20px; padding: 0; }
+    .box li { margin: 3px 0; }
+    .script {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      background: #fbfbfb;
+      padding: 10px 12px;
+    }
+    .script h4 { margin: 0 0 6px; font-size: 13px; color: var(--accent); }
+    .script p { margin: 0; white-space: pre-wrap; font-size: 15px; line-height: 1.8; }
+    .subtitle {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #111;
+      color: #fff;
+      font-size: 13px;
+    }
+    .subtitle strong { color: #9ec1ff; }
+    code, pre {
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+    pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #f3f4f6;
+      border: 1px solid #ddd;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .small { font-size: 12px; color: var(--muted); }
+    .checklist td:first-child { width: 34px; text-align: center; font-size: 16px; }
+    .footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+    @media print {
+      .page { max-width: none; padding: 0; }
+      body { font-size: 12px; }
+      .segment { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      a { color: var(--ink); text-decoration: none; }
+      .note { background: #f5f5f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .segment-head, .subtitle, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .footer { display: none; }
+    }
+    @page { size: A4; margin: 14mm; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>GAS Assembly 插件介绍视频 · 拍摄稿</h1>
+    <div class="meta">
+      <div><strong>仓库：</strong>howe123456/asm-vscode &nbsp;|&nbsp; <strong>插件：</strong>howe123456.gas-asm v0.1.0（linux-x64）</div>
+      <div><strong>建议时长：</strong>9:40 &nbsp;|&nbsp; <strong>录制环境：</strong>Linux x64，VS Code，GNU as/ld/gdb/gcc 已安装</div>
+      <div><strong>演示目录：</strong><code>examples/video</code>（loop.s / main.s / lib.s / broken.s / inc/consts.inc）</div>
+      <div><strong>打印版：</strong>2026-12-03 · 建议 A4 纵向、勾选“背景图形”</div>
+    </div>
+
+    <div class="note">
+      <strong>打印/使用说明：</strong>建议 A4 纵向打印，浏览器打印时勾选“背景图形”。录制时优先保证状态栏、输出通道、调试面板入镜；旁白可按语速微调，字幕和操作步骤尽量保持一致。
+    </div>
+
+    <h2>一、时间轴总览</h2>
+    <table class="timeline">
+      <thead><tr><th>时间</th><th>章节</th><th>画面重点 / 结果</th></tr></thead>
+      <tbody>
+        <tr><td>0:00–0:35</td><td>开场</td><td>插件定位：AT&T/Intel、补全诊断、真实运行、GDB 调试</td></tr>
+        <tr><td>0:35–1:35</td><td>安装</td><td>GitHub 下载 VSIX，<code>code --install-extension</code>，说明 linux-x64 / WSL</td></tr>
+        <tr><td>1:35–3:10</td><td>编辑器能力</td><td>高亮、补全、行尾求值、格式化、双方言互转</td></tr>
+        <tr><td>3:10–4:20</td><td>一键运行</td><td><code>loop.s</code> 真实 as/ld 运行，退出码 55</td></tr>
+        <tr><td>4:20–6:30</td><td>GDB 调试</td><td>logpoint、条件断点 <code>$rcx == 10</code>、寄存器/监视、restart 保留断点</td></tr>
+        <tr><td>6:30–8:30</td><td>多文件 + libc</td><td><code>.include</code>、跨文件自动链接、libc 模式输出 <code>sum of squares 0..5 = 55</code></td></tr>
+        <tr><td>8:30–9:10</td><td>快速修复</td><td><code>Ctrl+Shift+.</code> 修复 <code>jmp nowhere</code></td></tr>
+        <tr><td>9:10–9:40</td><td>结尾</td><td>仓库、VSIX 下载、示例代码、linux-x64 / WSL 说明</td></tr>
+      </tbody>
+    </table>
+
+    <h2>二、录制前检查</h2>
+    <table class="checklist">
+      <thead><tr><th>☐</th><th>检查项</th><th>说明 / 命令</th></tr></thead>
+      <tbody>
+        <tr><td>☐</td><td>工具链可用</td><td><code>as --version</code>、<code>ld --version</code>、<code>gdb --version</code>、<code>gcc --version</code></td></tr>
+        <tr><td>☐</td><td>插件已安装</td><td><code>code --install-extension gas-asm-0.1.0-linux-x64.vsix --force</code>，确认扩展 ID 为 <code>howe123456.gas-asm</code></td></tr>
+        <tr><td>☐</td><td>演示目录干净</td><td>复制 <code>examples/video</code> 到独立目录并用 VS Code 打开</td></tr>
+        <tr><td>☐</td><td>调试状态重置</td><td>清空所有断点，关闭旧调试会话，关闭无关输出面板</td></tr>
+        <tr><td>☐</td><td>模式正确</td><td>状态栏显示 <code>无 libc</code>；侧边栏模式为 <code>releases</code>；编辑器字号 16–18</td></tr>
+        <tr><td>☐</td><td>录屏范围</td><td>1920×1080 或 2560×1440；不要裁掉右下角状态栏和侧边栏图标</td></tr>
+      </tbody>
+    </table>
+
+    <h2>三、分段拍摄稿（什么时候 / 做什么 / 说什么）</h2>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">1. 开场</div><div class="time">0:00 – 0:35</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>全屏 VS Code，左侧展开 <code>asm-video-demo</code>。</li>
+              <li>打开 <code>main.s</code>，光标停在 <code>call sum_squares</code>。</li>
+              <li>让右下角状态栏露出 <code>AT&amp;T</code>、<code>无 libc</code>。</li>
+              <li>可快速切一下 <code>lib.s</code>，展示 Intel 语法文件存在。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>不要急着滚代码，先给观众 2 秒看清界面。</li>
+              <li>这一段只讲定位，不展开功能细节。</li>
+              <li>如果画面太空，可以把资源管理器和编辑器都留在镜头里。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>这是一个给 VS Code 用的 GAS 汇编插件，同时支持 AT&T 和 Intel 两种写法。
+它不是只做高亮：补全、诊断、格式化、跨文件跳转、真实运行，以及 GDB 断点调试，都在同一个扩展里。
+下面我用三个小例子，把这套流程完整走一遍。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>GAS Assembly：写、跑、调，一个插件完成</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">2. 安装与准备</div><div class="time">0:35 – 1:35</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>浏览器打开 GitHub 仓库：<code>howe123456/asm-vscode</code>。</li>
+              <li>进入 <code>downloads</code> 目录，指向 <code>gas-asm-0.1.0-linux-x64.vsix</code>。</li>
+              <li>点击 <strong>Download raw file</strong>。</li>
+              <li>切到终端执行安装命令。</li>
+              <li>重启 VS Code，打开扩展页确认 <code>howe123456.gas-asm</code>。</li>
+            </ul>
+            <pre>code --install-extension gas-asm-0.1.0-linux-x64.vsix</pre>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>Windows 观众提示：必须在 WSL2 终端安装，不能在 Windows PowerShell 里装。</li>
+              <li>如果已经装好，可快速带过安装画面，但命令要清晰出现。</li>
+              <li>强调“目前只有 linux-x64 包”，避免观众误装。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>插件没有走应用商店，直接从 GitHub 仓库下载 VSIX。
+打开 downloads 目录，点右上角的 Download raw file，然后在终端执行 code --install-extension，重启 VS Code 就装好了。
+目前发布的是 linux-x64 包，Arch、Ubuntu 这类 Linux x64 环境可以直接用。
+Windows 用户请在 WSL2 里打开项目，并在 WSL 终端里安装；原生 Windows 暂时没有包。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>下载 VSIX → <code>code --install-extension</code> → 重启；仅 linux-x64，Windows 走 WSL2</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">3. 编辑器能力</div><div class="time">1:35 – 3:10</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>打开 <code>loop.s</code>，慢慢滚动展示高亮。</li>
+              <li>在指令位置输入几个字符，触发补全后按 <code>Esc</code> 取消。</li>
+              <li>在某行末尾输入 <code>#= 1 &lt;&lt; 4</code>，展示行尾结果 <code>= 0x10 (16)</code>。</li>
+              <li>命令面板执行「汇编: 格式化汇编」。</li>
+              <li>命令面板执行「汇编: 切换 AT&amp;T / Intel 语法」或「整文件转换方言」，展示变化后 <code>Ctrl+Z</code> 撤销。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>补全时不要选错条目，展示一下就退出。</li>
+              <li>行尾求值要停顿 1 秒，让观众看清 <code>0x10 (16)</code>。</li>
+              <li>方言转换如果改动大，撤销前先停一下镜头。</li>
+              <li>可顺带提一句：<code>Ctrl+Alt+Space</code> 可手动触发补全。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>先看编辑体验。插件用 tree-sitter 做语法树高亮，寄存器、立即数、伪指令、标签和注释是分开着色的。
+输入指令或寄存器会有补全；如果 Ctrl+Space 被输入法占用，可以用 Ctrl+Alt+Space 手动触发。
+行尾还能直接算结果，比如写 #= 1 &lt;&lt; 4，它会显示十六进制和十进制。
+格式化会规范逗号和缩进。方言也不用二选一：命令面板里可以切换语法，也可以把整个文件真正转成另一种方言，操作数顺序、百分号、美元号和内存写法都会一起改。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>tree-sitter 高亮 · 补全 · 行尾求值 · 格式化 · AT&amp;T / Intel 互转</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">4. 一键运行（真实汇编执行）</div><div class="time">3:10 – 4:20</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>回到 <code>loop.s</code>。</li>
+              <li>点击编辑器右上角运行按钮，或命令面板执行「汇编: 运行」。</li>
+              <li>选择 <code>releases</code>。</li>
+              <li>打开输出通道 <code>GAS Assembly Runtime</code>，展示退出码 <code>55</code>。</li>
+              <li>打开侧边栏「GAS Assembly」→「寄存器与栈」，展示静态分析。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>明确说“不是模拟器”，是本机 GNU as/ld 真实执行。</li>
+              <li>退出码 55 要特写或鼠标停留。</li>
+              <li>可以提一句：debug 模式会载入 <code>.asm</code> 存档，releases 从初始状态开始。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>运行不是模拟器。插件会调用本机的 GNU as 和 ld，真的汇编、链接，然后把程序跑起来。
+这里我选 releases，表示不读取之前的寄存器存档，从初始状态开始。
+loop.s 算的是 1 加到 10，所以退出码是 55。
+旁边的寄存器面板会按当前光标行做静态分析；如果需要，也可以双击寄存器临时改值，用来试不同的输入。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>真实 <code>as + ld</code> 执行 · <code>loop.s</code> 退出码 55</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">5. GDB 调试（重点段）</div><div class="time">4:20 – 6:30</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作 ①：logpoint</h4>
+            <ul>
+              <li>在 <code>loop.s</code> 第 13 行 <code>add %rcx, %rax</code> 左侧点断点。</li>
+              <li>右键断点 → 编辑断点 → 日志消息：</li>
+            </ul>
+            <pre>i={$rcx} sum={$rax}</pre>
+            <ul>
+              <li>点右上角虫子按钮，或执行「汇编: 调试当前汇编文件」。</li>
+              <li>调试控制台连续打印 10 条：<br><code>i=1 sum=0</code> … <code>i=10 sum=45</code>。</li>
+              <li>程序不暂停，最后退出码 55。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>画面 / 操作 ②：条件断点</h4>
+            <ul>
+              <li>在第 15 行 <code>cmp $10, %rcx</code> 设断点。</li>
+              <li>右键 → 编辑断点 → 条件：</li>
+            </ul>
+            <pre>$rcx == 10</pre>
+            <ul>
+              <li>点调试工具栏 restart。</li>
+              <li>这次 logpoint 只打印到 <code>i=9 sum=36</code>。</li>
+              <li>停在第 15 行：<code>rcx = 10</code>、<code>rax = 45</code>。</li>
+              <li>在监视窗口输入 <code>$rax + $rcx</code>，结果 55。</li>
+              <li>按继续，程序退出码 55。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <h4>录制要点</h4>
+          <ul>
+            <li>GDB 启动有 1–2 秒延迟，正式录之前先跑一遍。</li>
+            <li>断点编号会变，稿子里不要念编号，只说行号。</li>
+            <li>restart 后强调“断点和 logpoint 都保留”。</li>
+            <li>可选补一句：命令「汇编: 附加到正在运行的进程」支持 GDB attach，默认断开时 detach。</li>
+          </ul>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>调试走的是标准 DAP，底层是 GDB。
+我在累加这一行放了一个 logpoint，消息里用花括号写 GDB 表达式。它不会停下来，而是每轮打印一次，然后自动继续。
+可以看到 i 从 1 走到 10，sum 分别是 0、1、3……45，最后程序正常退出，退出码 55。
+再给 cmp 这一行加条件：只有 rcx 等于 10 才停。
+重启以后，logpoint 照样重放，但这次第 10 轮还没执行累加就被条件断点拦住了，所以只打印到 i=9 sum=36。
+这时 rcx 是 10，rax 是 45，因为 10 还没加进去。按继续，程序正常退出，退出码 55。
+调试面板里有 16 个通用寄存器、rip、标志位，也可以直接对美元符号开头的表达式求值。重启会重建目标，但已经设好的断点都会保留。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>logpoint <code>i={$rcx} sum={$rax}</code>；条件断点 <code>$rcx == 10</code> → <code>rax=45</code> → 退出码 55</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">6. 多文件 + libc</div><div class="time">6:30 – 8:30</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>打开 <code>main.s</code>，展示第 5 行 <code>.include "inc/consts.inc"</code>。</li>
+              <li>按住 Ctrl 点击 <code>inc/consts.inc</code>，跳到常量文件，再 <code>Alt+←</code> 返回。</li>
+              <li>光标放在第 21 行 <code>call sum_squares</code>，右键 →「显示调用层次结构」。</li>
+              <li>打开 <code>lib.s</code>，展示它是 Intel 语法。</li>
+              <li>点状态栏 <code>无 libc</code>，切成 <code>libc</code>。</li>
+              <li>执行「汇编: 运行」→ <code>releases</code>。</li>
+              <li>输出：<code>sum of squares 0..5 = 55</code>，退出码 0。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>强调“插件自动把 lib.s 加入同一次链接”，不用手写构建脚本。</li>
+              <li>调用层次结构展示 outgoing → <code>sum_squares</code>、incoming → <code>main</code>。</li>
+              <li>libc 一定要切换成功，状态栏文字要入镜。</li>
+              <li>输出要停留 2 秒。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>第二个例子是多文件。main.s 用 .include 引入常量，链接时会自动内联；lib.s 是另一个源文件，用 Intel 语法写了 sum_squares。
+插件会扫描整个工作区，看到 main.s 调用了外部标签 sum_squares，就自动把 lib.s 加入同一次链接，不需要手写构建脚本。
+call sum_squares 上可以看调用层次，点 .include 也能直接跳到常量文件。
+这里要调用 printf，所以把状态栏从“无 libc”切成“libc”。插件会改用 gcc -no-pie 链接，并自动包一层 main。
+运行结果是 sum of squares 0..5 = 55，退出码 0。</p></div>
+        <div class="subtitle"><strong>字幕：</strong><code>.include</code> + 跨文件符号 + 自动项目级链接；libc 模式可直接 <code>call printf</code></div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">7. 快速修复</div><div class="time">8:30 – 9:10</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>打开 <code>broken.s</code>，光标放到第 7 行 <code>nowhere</code>。</li>
+              <li>按 <code>Ctrl+Shift+.</code>（或命令面板执行「汇编: 快速修复」）。</li>
+              <li>展示修复列表：声明外部符号、补标签、切换/转换方言。</li>
+              <li>选择「在文件末尾添加标签 nowhere:」。</li>
+              <li>红色波浪线消失。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>一定要用 <code>Ctrl+Shift+.</code>，不要用 <code>Ctrl+.</code>（和输入法冲突）。</li>
+              <li>修复列表先停留 1 秒，再选第二项。</li>
+              <li>补完标签后，光标指一下新增行和诊断消失的位置。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>最后看诊断和快速修复。跳转目标不存在时，插件会直接标红，并且给出可执行的修复：可以声明成外部符号，也可以补一个标签。
+因为 Ctrl 加点会和输入法冲突，这里用 Ctrl Shift 加点打开修复菜单。
+选第二个，文件末尾自动补上 nowhere 标签，错误立刻消失。</p></div>
+        <div class="subtitle"><strong>字幕：</strong><code>Ctrl+Shift+.</code> 快速修复：补标签 / 声明外部符号</div>
+      </div>
+    </section>
+
+    <section class="segment">
+      <div class="segment-head"><div class="title">8. 结尾</div><div class="time">9:10 – 9:40</div></div>
+      <div class="segment-body">
+        <div class="grid">
+          <div class="box">
+            <h4>画面 / 操作</h4>
+            <ul>
+              <li>回到 GitHub 仓库首页。</li>
+              <li>展示 <code>downloads/gas-asm-0.1.0-linux-x64.vsix</code>。</li>
+              <li>展示 <code>examples/video</code> 目录。</li>
+              <li>屏幕下方打出仓库地址。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>录制要点</h4>
+            <ul>
+              <li>地址停留至少 3 秒，方便暂停抄写。</li>
+              <li>最后再提一次 Windows → WSL2，避免评论区反复问。</li>
+              <li>可加一句“欢迎提 issue”，别太长。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="script"><h4>逐字旁白</h4><p>插件和这套演示代码都在 GitHub 仓库 howe123456/asm-vscode。
+VSIX 在 downloads 目录，示例代码在 examples/video，可以照着这份稿子自己跑一遍。
+目前只发布 linux-x64；Windows 请在 WSL2 里使用。遇到问题欢迎在仓库提 issue。</p></div>
+        <div class="subtitle"><strong>字幕：</strong>github.com/howe123456/asm-vscode &nbsp;|&nbsp; VSIX：<code>downloads/gas-asm-0.1.0-linux-x64.vsix</code></div>
+      </div>
+    </section>
+
+    <h2>四、现场速查卡（可以单独打印放键盘旁）</h2>
+    <table>
+      <thead><tr><th style="width:170px">要做什么</th><th>输入 / 位置</th><th style="width:220px">应该看到</th></tr></thead>
+      <tbody>
+        <tr><td>安装插件</td><td><code>code --install-extension gas-asm-0.1.0-linux-x64.vsix --force</code></td><td>提示 successfully installed</td></tr>
+        <tr><td>运行 loop.s</td><td>命令面板 →「汇编: 运行」→ <code>releases</code></td><td>退出码 <code>55</code></td></tr>
+        <tr><td>logpoint</td><td>第 13 行，日志消息 <code>i={$rcx} sum={$rax}</code></td><td>打印 10 行，最后 <code>i=10 sum=45</code></td></tr>
+        <tr><td>条件断点</td><td>第 15 行，条件 <code>$rcx == 10</code>，restart</td><td>停在 <code>rcx=10, rax=45</code>；logpoint 只到 <code>i=9</code></td></tr>
+        <tr><td>打开多文件项目</td><td><code>main.s</code> + <code>lib.s</code> + <code>inc/consts.inc</code></td><td>只自动链接 <code>lib.s</code></td></tr>
+        <tr><td>libc 运行</td><td>状态栏切 <code>libc</code> → 运行 <code>releases</code></td><td><code>sum of squares 0..5 = 55</code>，退出码 0</td></tr>
+        <tr><td>快速修复</td><td><code>broken.s</code> 第 7 行，<code>Ctrl+Shift+.</code></td><td>选「在文件末尾添加标签 nowhere:」</td></tr>
+        <tr><td>弹补全（备用）</td><td><code>Ctrl+Alt+Space</code></td><td>出现补全列表</td></tr>
+      </tbody>
+    </table>
+
+    <h2>五、录制前工具链检查</h2>
+    <pre>as --version | head -1
+ld --version | head -1
+gdb --version | head -1
+gcc --version | head -1</pre>
+
+    <h2>六、如果现场翻车</h2>
+    <table>
+      <thead><tr><th style="width:240px">现象</th><th>处理</th></tr></thead>
+      <tbody>
+        <tr><td><code>as: command not found</code></td><td>安装 binutils：Arch <code>sudo pacman -S binutils</code>，Ubuntu <code>sudo apt install binutils</code></td></tr>
+        <tr><td>调试启动失败</td><td>安装 gdb 并检查 <code>ptrace</code> 权限；确认 GDB 支持 <code>--interpreter=mi2</code></td></tr>
+        <tr><td><code>printf</code> 链接失败</td><td>状态栏切到 <code>libc</code>，或设置 <code>gasAsm.run.useLibc = true</code></td></tr>
+        <tr><td>外部函数没参与链接</td><td>必须用「打开文件夹」打开项目根目录，而不是只打开单个文件</td></tr>
+        <tr><td>Windows 装不上</td><td>VSIX 是 linux-x64；在 WSL2 终端里执行安装命令</td></tr>
+        <tr><td>数字对不上</td><td>确认断点行号：logpoint 第 13 行，条件断点第 15 行；确认选了 <code>releases</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">打印版生成自 docs/video-script.md · 最后更新 2026-12-03 · 建议 A4 纵向、勾选打印背景图形</div>
+  </div>
+</body>
+</html>
